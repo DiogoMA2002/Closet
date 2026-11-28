@@ -4,14 +4,14 @@ Um armário pessoal no browser: fotografias, categorias, cores, estações, ocas
 
 ## Executar
 
-Usar Node **24.13.0**, indicado em `.nvmrc`.
+Usar Node **24.22.0**, indicado em `.nvmrc`.
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-Abrir o endereço apresentado pelo Vite, normalmente `http://localhost:5173/closet/`.
+Abrir o endereço apresentado pelo Vite, normalmente `http://localhost:5173/`.
 
 ```powershell
 npm run typecheck
@@ -61,45 +61,54 @@ Limpar dados do site, utilizar modo privado ou mudar de origem pode fazer perder
 
 Fotografias JPG, PNG e WebP até **15 MiB** são otimizadas para até 1400 px na maior dimensão. Guarda os originais à parte se precisares deles. Cancelar o formulário não grava fotografias. Eliminar uma peça remove-a dos outfits, preservando os outfits vazios para revisão.
 
-## Publicar no GitHub Pages
+## Publicar no Cloudflare Workers
 
-O workflow já existe em `.github/workflows/ci.yml`:
+O site usa Workers Static Assets, com `cloudflare.config.ts`, a CLI oficial `cf` e o plugin Cloudflare para Vite. O caminho base é `/`. O código e os testes continuam no GitHub; a publicação usa Cloudflare em vez de GitHub Pages.
 
-1. Criar um repositório GitHub com branch `main`. Para Pages no plano gratuito, usar um repositório público.
-2. Enviar o projeto e o lockfile. `.gitignore` exclui dependências, builds, bases antigas e backups com o nome padrão. Não adicionar fotografias ou backups pessoais com outros nomes.
-3. No GitHub, abrir **Settings → Pages → Build and deployment → Source → GitHub Actions**.
-4. Enviar uma alteração para `main` ou executar **Actions → CI e publicação → Run workflow**.
-5. Consultar a execução: tipos, testes, build e testes de browser devem passar antes do job de publicação.
-6. Abrir o URL devolvido pelo deployment, normalmente `https://UTILIZADOR.github.io/REPOSITORIO/`.
+Endereço configurado: https://closet.diogoma2002.workers.dev/
 
-O workflow calcula o caminho base a partir do nome do repositório. Para um domínio próprio, definir a variável de repositório **SITE_BASE_PATH** com `/` em **Settings → Secrets and variables → Actions → Variables**, além de configurar o domínio em Pages. Se o nome de utilizador/repositório contiver maiúsculas, confirmar o cálculo para sites na raiz de `UTILIZADOR.github.io` e definir a variável se necessário.
+### Publicação local
 
-Para testar outro caminho localmente, definir `VITE_BASE_PATH` antes de compilar e manter o mesmo valor nos testes:
+Usar Node **24.22.0**, indicado em `.nvmrc`. A CLI Cloudflare tem uma sessão própria, independente do MCP do Codex.
 
 ```powershell
-$env:VITE_BASE_PATH = '/nome-do-repositorio/'
+npx cf auth login
 npm run build
-npm run test:e2e
+npm run deploy:check
+npm run deploy
 ```
 
-Pull requests executam os checks sem publicar. Apenas `main` publica. A publicação usa o token automático do GitHub, sem token pessoal. Configurar o environment `github-pages` para permitir `main` e, quando disponível, proteger essa branch exigindo o check **Verificar e compilar**.
+`build` executa os tipos e gera o Build Output em `.cloudflare/output/`. `deploy:check` valida sem publicar. `deploy` publica esse mesmo build, sem o reconstruir.
 
-A pasta ainda precisa de ser associada ao teu repositório. Exemplo, substituindo o URL antes de executar:
+Os testes de browser usam `vite preview`, que executa o build no runtime Cloudflare. Os testes unitários têm configuração separada em `vitest.config.ts`.
 
-```powershell
-git init -b main
-git add .
-git commit -m "Migrate Closet to web"
-git remote add origin https://github.com/UTILIZADOR/REPOSITORIO.git
-git push -u origin main
-```
+### Publicação automática pelo GitHub Actions
 
-Referências: [Vite e Pages](https://vite.dev/guide/static-deploy.html), [workflows de Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+O workflow `.github/workflows/ci.yml` executa tipos, testes unitários, build, dry run e testes de browser. Apenas depois publica o mesmo artefacto, em pushes ou execução manual de `main`. Pull requests não recebem credenciais nem publicam.
+
+É necessário configurar dois repository secrets no GitHub:
+
+1. Em Cloudflare, criar um API token para publicação, usando o modelo **Edit Cloudflare Workers**, limitado à conta pretendida e às permissões necessárias. Para este site estático, não são necessários acesso a DNS, bases de dados, R2 ou gestão de outros tokens. O token deve permitir publicar Workers; a identificação da conta pode exigir leitura de configurações da conta.
+2. No repositório GitHub, abrir **Settings → Secrets and variables → Actions → New repository secret**.
+3. Guardar o token como **CLOUDFLARE_API_TOKEN**.
+4. Guardar o ID da conta como **CLOUDFLARE_ACCOUNT_ID**. Encontrar o Account ID no dashboard Cloudflare; o domínio não é o ID.
+5. Criar/configurar o environment **cloudflare-production**, limitar a publicação a `main` e proteger a branch com o check **Verificar e compilar**, quando disponível.
+6. Fazer commit e push das alterações do projeto e executar **Actions → CI e publicação → Run workflow → main**.
+
+Nunca colocar tokens no código, no workflow, em backups ou em mensagens do chat. O OAuth local e o MCP não autenticam o runner do GitHub; os secrets são necessários para CI.
+
+O workflow anterior de Pages foi substituído. Não é necessário apagar o website pessoal nem alterar o seu domínio. A publicação antiga do Closet em Pages pode continuar disponível até ser desativada nas definições desse repositório.
+
+### Transferir o armário antigo
+
+Antes de mudar de endereço, exportar o armário no site antigo e importar no novo. IndexedDB é separado por origem: os dados do endereço GitHub Pages não aparecem automaticamente no endereço `workers.dev`. A importação substitui o armário do destino mediante confirmação.
+
+Referências: [Cloudflare CLI em CI](https://developers.cloudflare.com/cf/ci/), [React no Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/react/).
 
 ## Migração desktop
 
 A versão web substitui o código Electron. Não altera nem apaga o antigo `closet.db` ou a pasta de imagens do perfil Electron. A importação disponível aceita backups da versão web; ainda não existe importador de SQLite desktop.
 
-O diretório antigo `out/`, caso exista, é um build anterior ignorado pelo Git e não é usado pela aplicação web. A produção atual é `dist/`.
+O diretório antigo `out/`, caso exista, é um build anterior ignorado pelo Git e não é usado pela aplicação web. A produção atual é o Build Output em `.cloudflare/output/`.
 
 Ver `REQUISITOS.md` para âmbito e decisões futuras, incluindo contas/sincronização, personalização de categorias e composição livre de outfits. Para voltar a uma versão anterior, verificar primeiro a compatibilidade com a versão da base IndexedDB e exportar um backup; não apagar o armazenamento para resolver incompatibilidades.

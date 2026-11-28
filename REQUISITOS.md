@@ -1,7 +1,7 @@
 # Requisitos do projeto Closet — aplicação web
 
 Data: 28 de novembro de 2026.
-Estado: primeira implementação web criada. React + TypeScript + Vite, IndexedDB, gestão de peças/outfits, backups e workflow encontram-se no projeto. Publicação real pendente de repositório GitHub e ativação de Pages. Este documento mantém os requisitos de evolução; não constitui um registo de todos os testes executados.
+Estado: primeira implementação web criada. React + TypeScript + Vite, IndexedDB, gestão de peças/outfits, backups e workflow encontram-se no projeto. Destino de publicação atualizado para Cloudflare Workers; o CI continua no GitHub Actions. Este documento mantém os requisitos de evolução; não constitui um registo de todos os testes executados.
 
 ## 1. Objetivo
 
@@ -24,13 +24,13 @@ Aplicação estática, sem backend nem contas. Cada browser mantém o seu própr
 | Camada | Proposta | Finalidade |
 | --- | --- | --- |
 | Interface | React + TypeScript + Vite | Reutilizar a base React e criar uma aplicação web responsiva. |
-| Alojamento do frontend | GitHub Pages | Servir o resultado estático do build. |
+| Alojamento do frontend | Cloudflare Workers Static Assets | Servir a aplicação no endereço closet.diogoma2002.workers.dev. |
 | Integração e publicação | GitHub Actions | Validar, compilar e publicar o frontend. |
 | Dados e fotografias | IndexedDB através de `idb` | Guardar peças, classificações, outfits e imagens como Blobs, com operações assíncronas e transações. |
 | Preferências | localStorage | Guardar apenas pequenos valores, como tema, ordenação e filtros preferidos. |
 | Testes | Vitest e Playwright | Verificar regras, persistência e os principais fluxos num browser. |
 
-GitHub Actions é independente da tecnologia de armazenamento: executa os workflows. GitHub Pages serve o site estático. Esta arquitetura permite publicar a aplicação sem gerir servidores nem configurar serviços externos de dados.
+GitHub Actions é independente da tecnologia de armazenamento: executa os workflows. Cloudflare Workers serve o site estático. Esta arquitetura permite publicar a aplicação sem gerir servidores nem configurar serviços externos de dados.
 
 IndexedDB será a fonte de verdade do armário. É uma base de dados no próprio browser, sem instalação ou servidor. Suporta dados estruturados e ficheiros/Blobs. localStorage aceita strings, executa operações síncronas e tem um limite pequeno, tipicamente 5 MiB por origem; não deve guardar fotografias nem o armário completo. Não converter imagens em Base64 para as guardar em localStorage.
 
@@ -150,27 +150,18 @@ Regras:
 
 ## 7. GitHub Actions e publicação
 
-### Requisitos de integração contínua
+- Versionar código, lockfile, `cloudflare.config.ts` e workflow; excluir `.cloudflare/`, credenciais, backups pessoais e resultados de testes.
+- Usar Node 24.22.0, React, TypeScript, Vite e a CLI `cf`, com plugin oficial Cloudflare para Vite.
+- Executar `npm ci`, verificação de tipos, testes unitários, build Cloudflare, dry run e testes de browser em pull requests e alterações em `main`.
+- Publicar exclusivamente de `main`, após todos os checks, reutilizando o mesmo artefacto `.cloudflare/output/` verificado.
+- Servir o frontend na raiz `/` de `closet.diogoma2002.workers.dev`, com fallback de SPA.
+- Configurar `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` como secrets do GitHub; disponibilizá-los apenas ao passo de publicação.
+- Usar environment `cloudflare-production`, permissões mínimas e controlo de concorrência.
+- Manter os dados do armário no browser; não publicar fotos ou backups pessoais com o site.
+- Preservar migrações IndexedDB e documentar rollback e transferência de backups quando a origem muda.
+- A autorização MCP/OAuth local não substitui credenciais do GitHub Actions.
 
-- Versionar código, lockfile e workflows no repositório.
-- Executar verificações em pull requests e alterações na branch principal.
-- Instalar dependências de forma reproduzível com `npm ci`.
-- Executar verificação de tipos, testes relevantes e build de produção; criar os scripts necessários durante a migração.
-- Impedir a publicação se as verificações falharem.
-
-### Requisitos de publicação
-
-- Publicar automaticamente o frontend após alterações aprovadas na branch principal, inicialmente `main`, e permitir execução manual do workflow.
-- Gerar os ficheiros estáticos de produção e publicá-los no GitHub Pages.
-- Configurar a origem do GitHub Pages como GitHub Actions nas definições do repositório.
-- Ajustar o caminho base dos recursos ao nome do repositório ou domínio usado.
-- Garantir que recarregar uma página interna funciona no alojamento escolhido; para Pages, preferir rotas por hash ou uma solução equivalente explicitamente validada.
-- Usar permissões mínimas nos workflows e controlar publicações concorrentes.
-- Não exigir configuração de backend ou credenciais externas para executar e publicar a aplicação.
-- Versionar migrações IndexedDB; uma publicação não deve apagar nem repor o armário.
-- Documentar rollback do frontend e compatibilidade com o esquema local. Uma versão antiga incompatível deve mostrar uma mensagem clara, sem apagar dados.
-
-Referências: [publicação estática com Vite](https://vite.dev/guide/static-deploy.html) e [workflows personalizados para GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+Referência executável: `.github/workflows/ci.yml`. Configuração e passos operacionais em `README.md`.
 
 ## 8. Critérios de aceitação da primeira versão web
 
@@ -189,7 +180,7 @@ Estes critérios são verificações futuras; não representam testes já execut
 
 ## 9. Plano de migração
 
-1. Preparar a aplicação estática para GitHub Pages, com IndexedDB para o armário e localStorage para preferências.
+1. Preparar a aplicação estática para Cloudflare Workers, com IndexedDB para o armário e localStorage para preferências.
 2. Converter o projeto Electron para React + Vite web, introduzir TypeScript e remover dependências desktop.
 3. Criar uma camada de acesso a dados independente dos componentes da interface.
 4. Implementar IndexedDB com `idb`, esquema versionado, fotografias como Blobs e backups completos.
@@ -202,7 +193,7 @@ A migração dos dados existentes em SQLite e das fotografias locais deve ser pl
 
 ## 10. Decisões em aberto
 
-- Definir o repositório e eventual domínio personalizado para GitHub Pages.
+- Manter o repositório GitHub e usar Cloudflare Workers como destino de publicação; um domínio personalizado é opcional.
 - Escolher o formato de backup e limites de tamanho de importação; incluir versão, metadados e fotografias.
 - Confirmar se a fotografia deve ser obrigatória e se uma peça poderá ter várias fotografias numa fase posterior.
 - Validar as dimensões de categorização e a personalização das respetivas listas.
@@ -241,116 +232,17 @@ Referência analisada: [repositório Verso](https://github.com/WhyN0t101/verso),
 
 ## 12. Guia de configuração do GitHub Actions
 
-O workflow está implementado em `.github/workflows/ci.yml`, com os scripts e testes no projeto. Esse ficheiro é a referência executável; o exemplo abaixo explica a estrutura. O caminho base é calculado a partir do repositório, com possibilidade de definir `SITE_BASE_PATH`. Os testes incluem Chromium e viewport móvel. A publicação no GitHub ainda precisa de repositório, push e ativação de Pages.
+O workflow real em `.github/workflows/ci.yml` é a referência. A publicação deixou de usar GitHub Pages e passou a Cloudflare Workers; os testes e o repositório continuam no GitHub.
 
-### 12.1. Preparar os comandos da versão web
+1. Atualizar Node para a versão em `.nvmrc` e instalar com `npm ci`.
+2. Validar localmente com `npm run build`, `npm run deploy:check`, `npm test` e `npm run test:e2e` (instalar Chromium com `npx playwright install chromium` quando necessário).
+3. Na conta Cloudflare, manter o subdomínio `diogoma2002.workers.dev` registado e criar um API token de publicação com permissões mínimas para Workers.
+4. No GitHub, em Settings → Secrets and variables → Actions, adicionar `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+5. Configurar o environment `cloudflare-production` para `main` e enviar as alterações do código/configuração.
+6. Acompanhar Actions → CI e publicação; o job Publicar no Cloudflare só corre após os checks do mesmo commit.
 
-Após a migração, disponibilizar estes scripts no `package.json` e manter o `package-lock.json` atualizado:
+O job de validação gera o Build Output e testa o preview no runtime Cloudflare. O job de publicação descarrega esse artefacto e usa `cf deploy --prebuilt --mode production`. Pull requests não recebem os secrets. A publicação não depende de configurar Pages ou de alterar o domínio do website pessoal.
 
-```json
-{
-  "scripts": {
-    "dev": "vite",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:e2e": "playwright test",
-    "build": "vite build",
-    "preview": "vite preview"
-  }
-}
-```
+Para comandos locais, `cf auth login` autoriza a CLI. Os dados pessoais de IndexedDB continuam separados por origem e precisam de backup/importação para passar do site antigo para o novo.
 
-Configurar Vitest para os testes unitários e Playwright para os testes de browser, com padrões de ficheiros separados. O Playwright deve iniciar `npm run preview -- --host 127.0.0.1 --port 4173` através de `webServer`, depois do build, e usar a mesma base URL do site. Por exemplo, para um repositório `closet`, usar `http://127.0.0.1:4173/closet/`.
-
-No Vite, definir `base: '/closet/'` se o nome exato do repositório for `closet`. Para um repositório com outro nome, ajustar esse valor e a configuração Playwright. Para domínio próprio ou site na raiz de `UTILIZADOR.github.io`, usar `/`.
-
-### 12.2. Criar o repositório e ativar Pages
-
-1. Criar um repositório GitHub, inicialmente com branch principal `main`. Para usar GitHub Pages com GitHub Free, escolher um repositório público.
-2. Antes do primeiro commit, criar `.gitignore` com `node_modules/`, `dist/`, `out/`, ficheiros de ambiente privados, relatórios e resultados de testes. Não adicionar fotografias pessoais, backups nem a base de dados antiga.
-3. Inicializar Git nesta pasta, adicionar os ficheiros do projeto, fazer commit e associar o URL do repositório. Esta pasta ainda não era um repositório Git durante a implementação.
-4. Enviar a branch `main` para o GitHub.
-5. No repositório, abrir **Settings → Pages → Build and deployment → Source → GitHub Actions**.
-6. Se Actions estiver desativado por uma política do repositório ou organização, permitir os workflows e as actions oficiais necessárias em **Settings → Actions → General**.
-
-### 12.3. Criar o workflow
-
-Criar `.github/workflows/ci.yml` na raiz do projeto. A proposta abaixo combina verificações e publicação num único workflow, com jobs separados. Assim, a publicação depende dos testes do mesmo commit, sem depender de outro workflow independente.
-
-Os números principais das actions refletem a referência Vite consultada na data deste documento. Na implementação, confirmar compatibilidade e fixar cada action ao SHA completo de uma versão publicada, com atualização controlada das dependências.
-
-```yaml
-name: CI e publicação
-
-on:
-  pull_request:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  check:
-    name: Verificar e compilar
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- --project=chromium
-      - name: Preparar Pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/configure-pages@v6
-      - name: Guardar site compilado
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
-  deploy:
-    name: Publicar em Pages
-    needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Publicar site verificado
-        id: deployment
-        uses: actions/deploy-pages@v5
-```
-
-Criar `.nvmrc` com a versão Node LTS escolhida e validada para o projeto; usar a mesma versão localmente e no CI. O exemplo pressupõe que existe um projeto Playwright chamado `chromium`, testes implementados e produção gerada em `dist/`.
-
-Não usar `pull_request_target` para executar código de contribuições. Pull requests apenas verificam o código; a publicação é exclusiva da branch `main`, com o environment `github-pages` configurado para aceitar essa branch.
-
-### 12.4. Validar e usar no dia a dia
-
-1. Executar localmente instalação, tipos, testes unitários, build e testes de browser.
-2. Fazer commit do código, configurações, lockfile e workflow e enviar para `main`.
-3. Abrir **Actions → CI e publicação**, selecionar a execução e consultar o primeiro passo que falhar, se existir.
-4. Após sucesso do job de publicação, abrir o URL indicado pelo deployment ou por **Settings → Pages**. Para um repositório de projeto, será normalmente `https://UTILIZADOR.github.io/REPOSITORIO/`.
-5. Trabalhar depois em branches e abrir pull requests. Configurar proteção de `main` ou um ruleset para exigir o check **Verificar e compilar** antes de permitir merge, quando disponível no plano do repositório.
-6. Após merge em `main`, o workflow repete as verificações e publica. Para repetir manualmente, usar **Actions → CI e publicação → Run workflow**, selecionando `main`.
-
-Não é necessário criar um token pessoal para este exemplo: a publicação usa o `GITHUB_TOKEN` automático com as permissões declaradas. O site publica a aplicação, não o conteúdo do armário guardado no browser.
-
-Fontes de configuração: [Vite e GitHub Pages](https://vite.dev/guide/static-deploy.html) e [workflows de Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+Guia completo: `README.md`. Fontes: [CLI Cloudflare em CI](https://developers.cloudflare.com/cf/ci/) e [React + Vite em Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/react/).

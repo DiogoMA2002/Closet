@@ -7,15 +7,17 @@
   "author": "Diogo",
   "type": "module",
   "engines": {
-    "node": ">=24.13.0 <25"
+    "node": ">=24.22.0 <25"
   },
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "build": "npm run typecheck && vite build",
-    "preview": "vite preview"
+    "build": "npm run typecheck && cf build",
+    "preview": "vite preview",
+    "deploy": "cf deploy --prebuilt --mode production",
+    "deploy:check": "cf deploy --prebuilt --mode production --dry-run"
   },
   "dependencies": {
     "idb": "^8.0.3",
@@ -23,11 +25,13 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.0",
     "@playwright/test": "^1.58.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "cf": "^1.0.0-rc.6",
     "fake-indexeddb": "^6.2.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.0",

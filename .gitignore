@@ -43,3 +43,7 @@ personal-data/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# wrangler files
+.wrangler
+.cloudflare/
