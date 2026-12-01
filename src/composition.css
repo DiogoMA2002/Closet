@@ -54,8 +54,9 @@
 .composer-empty strong{font-family:Georgia,serif;font-size:24px;font-weight:normal}
 .composer-empty span{font-size:12px;line-height:1.7;max-width:230px}
 .outfit-preview-button{border:0;padding:0;width:100%;height:255px;display:block;overflow:hidden}
-.composition-preview{height:100%;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.composition-preview-board{height:100%;aspect-ratio:4/5;position:relative;max-width:100%;isolation:isolate}
+.composition-preview{height:100%;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;container-type:size}
+/* Fit both card dimensions without stretching the saved coordinate system. */
+.composition-preview-board{width:min(100cqw,80cqh);height:auto;aspect-ratio:4/5;position:relative;flex:none;isolation:isolate}
 .composition-preview-item{position:absolute;pointer-events:none;overflow:hidden}
 .composition-preview-item .photo-placeholder span{display:none}
 .composition-empty-preview{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:12px}

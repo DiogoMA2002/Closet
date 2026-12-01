@@ -22,6 +22,26 @@ async function newComposition(page: Page) {
 }
 const geometry = (page: Page, pieceId = 'demo-tshirt') => page.locator(`.composition-board .composition-item[data-piece-id="${pieceId}"]`).evaluate(element => ({ x: parseFloat((element as HTMLElement).style.left), y: parseFloat((element as HTMLElement).style.top), width: parseFloat((element as HTMLElement).style.width) }))
 
+test('pré-visualização mantém a proporção da prancha em cartões estreitos e no telemóvel', async ({ page }) => {
+  const dialog = await newComposition(page)
+  await dialog.getByRole('button', { name: 'Guardar outfit', exact: true }).click()
+  const preview = page.getByRole('button', { name: 'Ver Look com composição', exact: true }).locator('.composition-preview')
+  await expect(preview).toBeVisible()
+  // Above this breakpoint the preview is 300px tall, while auto-fill creates
+  // five narrow cards. A forced height plus max-width previously stretched it.
+  for (const viewport of [{ width: 1500, height: 1000 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport)
+    await preview.scrollIntoViewIfNeeded()
+    await expect.poll(async () => preview.evaluate(element => {
+      const bounds = element.getBoundingClientRect()
+      const board = element.querySelector('.composition-preview-board')!.getBoundingClientRect()
+      return board.width > 0 && board.height > 0
+        && Math.abs(board.width / board.height - 4 / 5) < 0.01
+        && board.width <= bounds.width + 1 && board.height <= bounds.height + 1
+    })).toBe(true)
+  }
+})
+
 test('composição com rato, teclado, tamanho, camadas e cancelamento', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   const dialog = await newComposition(page)

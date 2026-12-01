@@ -35,6 +35,8 @@ A compatibilidade e interação são os objetivos; não existem metas de desempe
 
 ## Verificação local
 
-Em 1 de dezembro de 2026, o coordenador executou o build, dry run de publicação, testes unitários e percursos de browser no build Cloudflare, com Node 24.22.0 e Edge headless. Resultado: 49 testes unitários e 17 testes de browser passaram; o caso de toque é omitido no projeto desktop e executado no perfil móvel. Estes testes não substituem a verificação num dispositivo físico nem constituem publicação em produção.
+Em 1 de dezembro de 2026, o coordenador executou o build, dry run de publicação, testes unitários e percursos de browser no build Cloudflare, com Node 24.22.0 e Edge headless. Resultado: 49 testes unitários e 19 testes de browser passaram; o caso de toque é omitido no projeto desktop e executado no perfil móvel. Estes testes não substituem a verificação num dispositivo físico nem constituem publicação em produção.
 
 A revisão de interação corrigiu o cálculo do redimensionamento para permitir redução horizontal, evitou validação nativa incompatível com coordenadas fracionárias e limitou a prancha à altura utilizável. O teste móvel passou a garantir que o controlo de redimensionamento está visível antes de iniciar outro gesto após alterar o tamanho.
+
+A revisão independente identificou um possível desvio de proporção da pré-visualização em cartões estreitos. O coordenador confirmou-o com um teste no build anterior: falhou. Após conter a prancha nas duas dimensões, o teste passou em larguras de 1500 px e 390 px, juntamente com os restantes percursos. A revisão final do commit corrigido permanece uma etapa separada.
