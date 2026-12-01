@@ -1,6 +1,7 @@
 import { categories, moods, validatePiece, type Library, type Piece, type Outfit, type Classification, type Mood } from './model'
 import { imageTypes, MAX_IMAGE_SIZE } from './images'
 import { snapshot, replaceLibrary } from './storage'
+import { validateComposition } from './composition'
 
 export const MAX_BACKUP_SIZE = 100 * 1024 * 1024
 function record(value: unknown): Record<string, unknown> {
@@ -51,7 +52,7 @@ export function validateBackup(value: unknown): { library: Library; images: Map<
     if (row.favorite !== undefined && typeof row.favorite !== 'boolean') throw new Error('Favorito inválido no backup.')
     const outfit = { ...dated(row), ...classification(row), pieceIds: [...new Set(row.pieceIds.map(identifier))], ...(row.favorite === undefined ? {} : { favorite: row.favorite }) }
     if (!outfit.name.trim()) throw new Error('Outfit sem nome.')
-    return outfit
+    return { ...outfit, ...(row.composition === undefined ? {} : { composition: validateComposition(row.composition, outfit.pieceIds) }) }
   })
   uniqueIds(pieces); uniqueIds(outfits)
   const pieceIds = new Set(pieces.map(piece => piece.id))

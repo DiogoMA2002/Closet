@@ -84,7 +84,7 @@ Prioridades: P1 — primeira versão web; P2 — evolução posterior. Os requis
 | RF-17 | Editar nome, notas, classificações e peças de um outfit. | P1 | Adicionar e remover peças sem alterar os registos originais do armário. |
 | RF-18 | Apagar outfits mediante confirmação. | P1 | Apagar o outfit preserva todas as peças associadas. |
 | RF-19 | Filtrar outfits por estação, ocasião e etiqueta. | P1 | Apresentar apenas combinações correspondentes e indicar ausência de resultados. |
-| RF-20 | Compor visualmente outfits com posicionamento livre das peças. | P2 | Permitir mover peças e guardar a composição; não é necessário para a primeira versão. |
+| RF-20 | Compor visualmente outfits com posicionamento livre das peças. | P1 | Mover e redimensionar peças com rato/toque ou controlos acessíveis; gerir camadas e fundo; guardar e reabrir a composição com proporções preservadas. Cancelar mantém o estado anterior. |
 | RF-26 | Gerar sugestões locais por mood, estação e ocasião. | P1 | Apresentar até três combinações distintas; estação e ocasião respeitam as classificações e a app explica quando faltam peças. |
 | RF-27 | Pedir novas sugestões e trocar uma peça sugerida. | P1 | Evitar repetir combinações na mesma ronda; a troca preserva a função da peça e os filtros, informando quando não existe alternativa. |
 | RF-28 | Editar e guardar uma sugestão como outfit. | P1 | Só persistir após ação do utilizador; o editor manual permite ajustar nome, peças e classificações. |
@@ -123,6 +123,9 @@ Todos os identificadores devem ser estáveis. Os registos devem incluir datas de
 Regras:
 
 - Uma peça pode pertencer a vários outfits.
+- Um outfit pode guardar uma composição opcional, versionada, numa prancha 4:5. Cada peça selecionada tem uma única posição/tamanho; a ordem dos elementos define as camadas. Coordenadas e tamanhos são relativos e limitados à prancha.
+- Outfits e backups anteriores sem composição mantêm-se compatíveis. As novas importações validam versões, fundos, limites numéricos e referências das composições antes de alterar dados.
+- Remover uma peça do outfit ou apagá-la do armário remove também o respetivo elemento da composição, preservando as restantes posições.
 - Uma peça tem uma categoria principal e pode ter vários valores nas restantes dimensões.
 - A fotografia é opcional na proposta inicial; confirmar se deve ser obrigatória.
 - Eliminar um outfit nunca elimina peças do armário.

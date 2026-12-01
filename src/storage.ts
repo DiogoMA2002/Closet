@@ -1,5 +1,6 @@
 import { openDB, type DBSchema } from 'idb'
 import { emptyLibrary, validatePiece, type Library, type Piece, type Outfit } from './model'
+import { syncComposition, validateComposition } from './composition'
 
 interface ClosetDB extends DBSchema {
   library: { key: string; value: Library }
@@ -50,14 +51,18 @@ export async function savePiece(piece: Piece, image?: Blob, remove = false) {
 export function deletePiece(id: string) {
   return mutate(library => {
     library.pieces = library.pieces.filter(piece => piece.id !== id)
-    library.outfits = library.outfits.map(outfit => ({ ...outfit, pieceIds: outfit.pieceIds.filter(pieceId => pieceId !== id) }))
+    library.outfits = library.outfits.map(outfit => {
+      const pieceIds = outfit.pieceIds.filter(pieceId => pieceId !== id)
+      return { ...outfit, pieceIds, ...(outfit.composition ? { composition: syncComposition(outfit.composition, pieceIds) } : {}) }
+    })
   }, undefined, library => library.pieces.find(piece => piece.id === id)?.imageId)
 }
 export function saveOutfit(outfit: Outfit) {
   return mutate(library => {
     if (!outfit.name.trim() || outfit.name.length > 150 || outfit.notes.length > 5000) throw new Error('Verifica o nome e as notas do outfit.')
     if (!outfit.pieceIds.length || outfit.pieceIds.some(id => !library.pieces.some(piece => piece.id === id))) throw new Error('Seleciona pelo menos uma peça disponível.')
-    const stored = { ...outfit, name: outfit.name.trim(), pieceIds: [...new Set(outfit.pieceIds)] }
+    const pieceIds = [...new Set(outfit.pieceIds)]
+    const stored = { ...outfit, name: outfit.name.trim(), pieceIds, ...(outfit.composition === undefined ? {} : { composition: validateComposition(outfit.composition, pieceIds) }) }
     const index = library.outfits.findIndex(item => item.id === outfit.id)
     if (index < 0) library.outfits.unshift(stored); else library.outfits[index] = stored
     library.tags = [...new Set([...library.tags, ...outfit.tags])]

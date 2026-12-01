@@ -19,7 +19,7 @@ export function Photo({ id, blob, name, revision = 0 }: { id?: string; blob?: Bl
   }, [id, blob, revision])
   return url ? <img src={url} alt={name} loading="lazy" decoding="async" /> : <div className="photo-placeholder"><Hanger /><span>Sem fotografia</span></div>
 }
-export function Modal({ title, onClose, children, busy = false }: { title: string; onClose: () => void; children: ReactNode; busy?: boolean }) {
+export function Modal({ title, onClose, children, busy = false, className = '' }: { title: string; onClose: () => void; children: ReactNode; busy?: boolean; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null)
   const close = useRef(onClose); close.current = onClose
   useEffect(() => {
@@ -28,7 +28,7 @@ export function Modal({ title, onClose, children, busy = false }: { title: strin
     dialog.showModal()
     return () => { dialog.close(); previousFocus?.focus() }
   }, [])
-  return <dialog ref={ref} className="modal" aria-label={title} onCancel={event => { event.preventDefault(); if (!busy) close.current() }}>
+  return <dialog ref={ref} className={`modal ${className}`} aria-label={title} onCancel={event => { event.preventDefault(); if (!busy) close.current() }}>
     <header className="modal-header"><div><p className="eyebrow">O TEU CLOSET</p><h2>{title}</h2></div><button type="button" className="icon-button" aria-label="Fechar" disabled={busy} onClick={onClose}>×</button></header>
     {children}
   </dialog>

@@ -1,0 +1,64 @@
+.modal.outfit-editor-modal{width:min(1060px,calc(100% - 28px))}
+.outfit-composer{border:1px solid var(--border);border-radius:12px;padding:20px;background:#f3f5ee}
+.composer-heading{display:flex;align-items:start;justify-content:space-between;gap:15px;margin-bottom:15px}
+.composer-heading .eyebrow{font-size:9px;margin-bottom:8px}
+.composer-heading h3{font-family:Georgia,serif;font-size:29px;font-weight:normal;margin:0 0 7px}
+.composer-heading p:last-child{font-size:13px;color:var(--muted);margin:0}
+.composer-count{font-size:11px;white-space:nowrap;padding:7px 10px;border:1px solid #d1dac6;border-radius:20px;color:var(--green)}
+.composer-toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:13px;margin-bottom:18px}
+.composer-toolbar button,.composer-layer-controls button{border:1px solid #d6dfcc;background:#fff;color:#43553d;padding:8px 10px;border-radius:6px;font-size:12px;min-height:36px}
+.composer-history{display:flex;gap:7px}
+.composer-workspace{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px;align-items:start}
+.composer-stage{min-width:0}
+.composition-background-paper{background-color:#fffefa}
+.composition-background-sage{background-color:#e2e9dc}
+.composition-background-sand{background-color:#ede2d2}
+.composition-board{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:4/5;overflow:hidden;border:1px solid #dce2d3;border-radius:9px;box-shadow:0 6px 20px #33462a0a;isolation:isolate;background-image:radial-gradient(#81936d22 1px,transparent 1px);background-size:18px 18px}
+.composition-item{position:absolute;min-width:0;box-sizing:border-box}
+.composition-move{position:absolute;inset:0;border:1px solid transparent;border-radius:5px;background:transparent;padding:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;width:100%;height:100%}
+.composition-move:active{cursor:grabbing}
+.composition-move>img,.composition-preview-item>img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.composition-item.is-selected .composition-move{border:1.5px solid #526d43;outline:3px solid #648a4822;background:#ffffff12}
+.composition-move:focus-visible{outline:3px solid #67894e;outline-offset:2px}
+.composition-move .photo-placeholder,.composition-preview-item .photo-placeholder{border-radius:5px;background:#e9eee4a8}
+.composition-move .photo-placeholder svg{width:35%;height:35%}
+.composition-move .photo-placeholder span{font-size:9px}
+.composition-resize{position:absolute;bottom:0;right:0;transform:translate(15%,15%);width:29px;height:29px;border:2px solid white;background:#536b46;color:white;border-radius:50%;padding:0;cursor:nwse-resize;touch-action:none;user-select:none;display:grid;place-items:center;font-size:20px;z-index:1}
+.composition-item-name{position:absolute;bottom:100%;left:0;max-width:180px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 7px;border-radius:4px 4px 0 0;background:#536b46;color:white;pointer-events:none}
+.composer-instructions{font-size:10px;line-height:1.7;color:var(--muted);margin:9px 0 0}
+.composer-inspector{display:grid;gap:18px;min-width:0}
+.composer-backgrounds{border:0;padding:0;margin:0;display:flex;gap:7px;flex-wrap:wrap}
+.composer-backgrounds legend{font-size:12px;font-weight:600;margin-bottom:10px}
+.composer-swatch{position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:1;min-width:60px;height:40px;border:1px solid #d5dccd;border-radius:6px;font-size:10px;overflow:hidden}
+.composer-swatch input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.composer-swatch.is-selected{border:2px solid #627c51}
+.composer-swatch:focus-within{outline:3px solid #a5b596;outline-offset:2px}
+.composer-piece-selector{display:grid;gap:8px;font-size:12px;font-weight:600}
+.composer-piece-selector select{font-size:12px}
+.composer-selected-controls{display:grid;gap:15px}
+.composer-selected-heading{padding-top:15px;border-top:1px solid var(--border);display:grid;gap:5px}
+.composer-selected-heading strong{font-family:Georgia,serif;font-size:20px;font-weight:normal;overflow-wrap:anywhere}
+.composer-selected-heading span{font-size:10px;color:var(--muted)}
+.composer-selected-controls>label{position:relative}
+.composer-selected-controls>label>span{font-size:11px;color:var(--green)}
+.composer-selected-controls input[type=range]{accent-color:#536b46;padding:5px 0;height:32px}
+.composer-coordinate-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.composer-coordinate-fields label,.composer-selected-controls>label{display:grid;gap:7px;font-size:12px;font-weight:600}
+.composer-coordinate-fields input{font-size:12px;padding:9px}
+.composer-layer-controls{display:grid;gap:7px}
+.composer-layer-controls button{text-align:left}
+.composer-select-hint,.composer-save-hint{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
+.composer-save-hint{border-top:1px solid var(--border);padding-top:13px}
+.composer-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:14px;color:#6a7b5c;pointer-events:none}
+.composer-empty svg{width:48px;height:48px}
+.composer-empty strong{font-family:Georgia,serif;font-size:24px;font-weight:normal}
+.composer-empty span{font-size:12px;line-height:1.7;max-width:230px}
+.outfit-preview-button{border:0;padding:0;width:100%;height:255px;display:block;overflow:hidden}
+.composition-preview{height:100%;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.composition-preview-board{height:100%;aspect-ratio:4/5;position:relative;max-width:100%;isolation:isolate}
+.composition-preview-item{position:absolute;pointer-events:none;overflow:hidden}
+.composition-preview-item .photo-placeholder span{display:none}
+.composition-empty-preview{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:12px}
+@media(min-width:1450px){.outfit-preview-button{height:300px}}
+@media(max-width:760px){.modal.outfit-editor-modal{padding:18px}.outfit-composer{padding:13px}.composer-workspace{grid-template-columns:1fr;gap:18px}.composer-inspector{grid-template-columns:1fr 1fr;gap:15px}.composer-backgrounds{align-content:start}.composer-selected-controls{grid-column:1/-1}.composer-layer-controls{grid-template-columns:1fr 1fr}.composer-layer-controls button{font-size:11px;min-height:40px}.composer-layer-controls button:last-child{grid-column:1/-1}.composer-save-hint{grid-column:1/-1}.composer-heading h3{font-size:26px}.composer-heading .eyebrow{font-size:8px;letter-spacing:1.2px}.composer-count{font-size:10px}.composer-toolbar button{font-size:10px;padding:8px}.composer-instructions{font-size:10px}.composer-piece-selector select{font-size:11px}.composer-coordinate-fields input{font-size:14px}.outfit-preview-button{height:210px}.composition-resize{width:31px;height:31px}.composer-swatch{font-size:9px;min-width:45px}.composer-select-hint{grid-column:1/-1}}
+@media(max-width:390px){.outfit-preview-button{height:175px}.composer-inspector{grid-template-columns:1fr}.composer-backgrounds{grid-column:1/-1}.composer-heading h3{font-size:23px}}

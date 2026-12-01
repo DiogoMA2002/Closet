@@ -6,7 +6,9 @@ export const moods = ['Descontraído', 'Elegante', 'Criativo', 'Confortável'] a
 export type Mood = typeof moods[number]
 export interface Classification { colors: string[]; seasons: string[]; occasions: string[]; tags: string[]; moods?: Mood[] }
 export interface Piece extends Classification { id: string; name: string; category: string; notes: string; imageId?: string; createdAt: string; updatedAt: string }
-export interface Outfit extends Classification { id: string; name: string; notes: string; pieceIds: string[]; createdAt: string; updatedAt: string; favorite?: boolean }
+export interface CompositionItem { pieceId: string; x: number; y: number; width: number }
+export interface OutfitComposition { version: 1; background: 'paper' | 'sage' | 'sand'; items: CompositionItem[] }
+export interface Outfit extends Classification { id: string; name: string; notes: string; pieceIds: string[]; createdAt: string; updatedAt: string; favorite?: boolean; composition?: OutfitComposition }
 export interface Library { pieces: Piece[]; outfits: Outfit[]; tags: string[] }
 export const emptyLibrary = (): Library => ({ pieces: [], outfits: [], tags: [] })
 export const splitTags = (value: string) => [...new Set(value.split(',').map(x => x.trim()).filter(Boolean))]

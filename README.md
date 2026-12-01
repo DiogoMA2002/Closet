@@ -34,9 +34,23 @@ npm run test:e2e
 
 O ficheiro `examples/closet-demo.json` contém 10 peças fictícias com ilustrações e 3 outfits prontos. Em **Dados e etiquetas → Importar backup**, selecionar esse ficheiro e confirmar. A importação substitui o armário atual: exportar primeiro qualquer conteúdo que se queira manter.
 
-Em **Outfits**, abrir uma combinação para ver e alterar as peças selecionadas. Para criar outra, usar **Criar outfit**, indicar nome, selecionar peças e guardar. A primeira versão apresenta uma colagem automática de até quatro imagens; o nome de todas as peças fica no cartão. Ainda não existe arrastar, sobrepor ou posicionar livremente as peças.
+Em **Outfits**, abrir uma combinação para ver e alterar as peças selecionadas. Para criar outra, usar **Criar outfit**, indicar nome e selecionar as peças.
 
 Para regenerar o backup sem serviços externos: `node scripts/generate-demo.mjs`.
+
+### Montagem visual de outfits
+
+No editor de outfits, a prancha de composição permite organizar as peças selecionadas:
+
+- Arrastar uma peça com rato ou toque para a posicionar.
+- Selecionar uma peça e ajustar posição e tamanho pelos controlos; também é possível usar teclado.
+- Alterar a ordem das camadas para sobrepor peças e escolher o fundo da prancha.
+- Repor a distribuição inicial sem alterar as peças selecionadas.
+- Adicionar ou retirar peças mantém as posições das restantes.
+
+**Guardar outfit** persiste a composição e o cartão passa a mostrar essa disposição. **Cancelar** descarta as alterações do editor. Os outfits antigos continuam válidos e usam a colagem anterior até serem guardados com composição.
+
+Posições e tamanhos são relativos a uma prancha 4:5, para preservar o resultado em diferentes ecrãs. As fotografias mantêm o respetivo conteúdo; não existe remoção automática de fundo. Composições, fundos e ordem de camadas acompanham os backups. Backups antigos sem composição continuam a importar.
 
 ### Sugestões automáticas de outfits
 
@@ -111,4 +125,4 @@ A versão web substitui o código Electron. Não altera nem apaga o antigo `clos
 
 O diretório antigo `out/`, caso exista, é um build anterior ignorado pelo Git e não é usado pela aplicação web. A produção atual é o Build Output em `.cloudflare/output/`.
 
-Ver `REQUISITOS.md` para âmbito e decisões futuras, incluindo contas/sincronização, personalização de categorias e composição livre de outfits. Para voltar a uma versão anterior, verificar primeiro a compatibilidade com a versão da base IndexedDB e exportar um backup; não apagar o armazenamento para resolver incompatibilidades.
+Ver `REQUISITOS.md` para âmbito e decisões futuras, incluindo contas/sincronização e personalização de categorias. Para voltar a uma versão anterior, verificar primeiro a compatibilidade com a versão da base IndexedDB e exportar um backup; não apagar o armazenamento para resolver incompatibilidades. Versões anteriores à montagem visual podem ignorar a composição; usar uma versão atual para a preservar na edição e nos backups.
