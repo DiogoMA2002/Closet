@@ -46,7 +46,7 @@ No editor de outfits, a prancha de composição permite organizar as peças sele
 - Selecionar uma peça e ajustar posição e tamanho pelos controlos; também é possível usar teclado.
 - Alterar a ordem das camadas para sobrepor peças e escolher o fundo da prancha.
 - Repor a distribuição inicial sem alterar as peças selecionadas.
-- Adicionar ou retirar peças mantém as posições das restantes.
+- A seleção inicial distribui-se automaticamente até ao primeiro ajuste manual. Depois de ajustares a composição, adicionar ou retirar peças mantém as posições das restantes.
 
 **Guardar outfit** persiste a composição e o cartão passa a mostrar essa disposição. **Cancelar** descarta as alterações do editor. Os outfits antigos continuam válidos e usam a colagem anterior até serem guardados com composição.
 

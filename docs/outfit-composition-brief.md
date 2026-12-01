@@ -1,6 +1,6 @@
 # Composição visual de outfits
 
-Início: 28 de novembro de 2026. Atualização: 1 de dezembro de 2026. Estado: implementação concluída e validada localmente; revisão independente e CI pendentes na branch de funcionalidade.
+Início: 28 de novembro de 2026. Atualização: 1 de dezembro de 2026. Estado: implementação concluída e validada localmente; código revisto independentemente no commit `b1d2818`, sem bloqueios funcionais ou de integridade. CI do PR em curso; integração e publicação não realizadas.
 
 ## Resultado
 
@@ -39,4 +39,4 @@ Em 1 de dezembro de 2026, o coordenador executou o build, dry run de publicaçã
 
 A revisão de interação corrigiu o cálculo do redimensionamento para permitir redução horizontal, evitou validação nativa incompatível com coordenadas fracionárias e limitou a prancha à altura utilizável. O teste móvel passou a garantir que o controlo de redimensionamento está visível antes de iniciar outro gesto após alterar o tamanho.
 
-A revisão independente identificou um possível desvio de proporção da pré-visualização em cartões estreitos. O coordenador confirmou-o com um teste no build anterior: falhou. Após conter a prancha nas duas dimensões, o teste passou em larguras de 1500 px e 390 px, juntamente com os restantes percursos. A revisão final do commit corrigido permanece uma etapa separada.
+A revisão independente identificou um possível desvio de proporção da pré-visualização em cartões estreitos. O coordenador confirmou-o com um teste no build anterior: falhou. Após conter a prancha nas duas dimensões, o teste passou em larguras de 1500 px e 390 px, juntamente com os restantes percursos. Uma nova auditoria de leitura confirmou a correção no commit `b1d2818` e executou tipos e 49 testes unitários de forma independente. Identificou uma clarificação documental sobre a distribuição automática antes do primeiro ajuste manual; o README foi corrigido sem alterar o código auditado.
